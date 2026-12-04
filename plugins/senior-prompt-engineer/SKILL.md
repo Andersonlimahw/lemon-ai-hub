@@ -1,6 +1,6 @@
 ---
 name: senior-prompt-engineer
-description: Pipeline stage-0 prompt refiner. Runs FIRST — before skills-selector and smart-dispatch — turning a raw idea, pasted draft, or the current chat into a definitive, production-grade prompt (Anthropic prompt-engineering best practices), then hands the refined prompt + an Execution Map (agents, skills, models, effort, time & token estimate) to the routers so they pick the best skills/models with sharpened context. When no file path is given, the input IS the chat/pasted text and the output is returned inline (processed naturally), not forced to a file. Use when the user invokes /senior-prompt-engineer, says "refine my prompt", "improve this prompt", "turn this idea into a prompt", "rewrite idea.md to prompt.md", "definitive prompt", "professional prompt", or pastes a draft prompt/idea to be hardened. Cross-CLI: Claude, Codex, Gemini, OpenCode, Antigravity (agy), lemon-code (lemon).
+description: Pipeline stage-0 prompt refiner. Runs FIRST — before skills-selector and smart-dispatch — turning a raw idea, pasted draft, or the current chat into a definitive, production-grade prompt (Anthropic prompt-engineering best practices), then hands the refined prompt + an Execution Map (agents, skills, models, effort, time & token estimate) to the routers so they pick the best skills/models with sharpened context. No path given → input is the chat/pasted text; output inline, not forced to a file. The refined prompt is always emitted in English, auto-translated from any input language; chat stays in the user's language. Use when the user invokes /senior-prompt-engineer, says "refine my prompt", "improve this prompt", "turn this idea into a prompt", "rewrite idea.md to prompt.md", "definitive prompt", "professional prompt", or pastes a draft prompt/idea to be hardened. Cross-CLI: Claude, Codex, Gemini, OpenCode, Antigravity (agy), lemon-code (lemon).
 ---
 
 # Senior Prompt Engineer
@@ -94,8 +94,10 @@ checks). If a critical gap blocks a good prompt, ask 1–3 sharp questions befor
 generating (Claude: AskUserQuestion; other CLIs: plain questions). Do not turn a
 free-form confidence claim into a routing fact.
 
-### 4. Generate the definitive prompt
+### 4. Generate the definitive prompt (always in English)
 Assemble using the canonical block order in [REFERENCE.md](REFERENCE.md#prompt-skeleton): 1. Role/Context 2. Task 3. Inputs/files 4. Constraints (surgical-edit rule) 5. Plan (numbered, each with `→ verify:`) 6. Output contract 7. Examples (multishot, only when it disambiguates) 8. Feedback — DO 9. Feedback — DO NOT (highest-leverage; most failures come from unspoken don'ts).
+
+**Auto-translate:** write the prompt in English even when the input is pt-BR or any other language. Keep code, identifiers, file paths, commands, quotes and domain terms unchanged — translate only the prose.
 
 ### 5. Emit the EXEC-MAP contract (the routers CONSUME this — don't make them re-classify)
 Append a machine-readable **`EXEC-MAP v1`** fenced block. This is a **contract**: `skills-selector` reads `intent` + `skills` and only validates/prunes; `smart-dispatch` reads `effort` + `models` and only routes/escalates. Classifying intent here once is what kills the 3× re-classification overlap.
@@ -127,7 +129,7 @@ Rules for the block:
 - Keep a 1–2 line human-readable gloss above the block for the user; the block itself is the contract the routers parse.
 
 ### 6. Deliver
-- **No output path** (default): return the refined prompt inline in one fenced block + the Execution Map, ready to copy or to feed the routers.
+- **No output path** (default): return the refined prompt (always English) inline in one fenced block + the Execution Map, ready to copy or to feed the routers.
 - **Output path given**: Write the refined prompt there (native Write, full file). Confirm path + one-line summary.
 - Always end with a 2–4 line **changelog** of the biggest improvements (weak → fixed), so the user learns.
 
@@ -141,7 +143,7 @@ Rules for the block:
 - Effort + time + token estimate are mandatory in the EXEC-MAP block.
 - The EXEC-MAP is a **contract**: emit it once, in the canonical `EXEC-MAP v1` shape, so skills-selector and smart-dispatch consume it instead of re-classifying intent.
 - Preserve the user's intent and domain language; sharpen, don't hijack.
-- Match the user's language (pt-BR stays pt-BR); keep identifiers/skill names in English.
+- **The refined prompt is always in English**: auto-translate any input language (pt-BR included); keep identifiers, file paths, commands, quotes and skill names unchanged. User-facing chat (questions, summary, changelog) stays in the user's language.
 - Use `rtk` for any CLI command rtk supports (git/ls/read/grep/build/test…). User-facing summary in caveman; the prompt artifact stays normal prose.
 
 ## Files
