@@ -194,4 +194,4 @@ If the target CLI lacks a skill/agent you'd suggest, downgrade to `inline` or `T
 - [ ] Triviality gate checked (skipped refino if request was trivial/clear).
 - [ ] Probe used `rtk` and stayed cheap (no large `cat` into context).
 - [ ] Changelog of improvements appended.
-- [ ] User's language + domain terms preserved.
+- [ ] Refined prompt auto-translated to English; identifiers/domain terms preserved; chat summary in the user's language.
