@@ -13,8 +13,8 @@ A tier x effort grid of named subagents is generated from the matrix and install
 | Harness | Pattern | Example | Location |
 | --- | --- | --- | --- |
 | Claude (canonical) | `{haiku\|sonnet\|opus}_worker_{effort}` | `sonnet_worker_high` | `~/.claude/agents/` |
-| Codex | `{luna\|terra\|sol}_worker_{effort}` | `luna_worker_max` | `~/.codex/agents/` |
-| OpenCode Zen (free) | `zen_{family}_worker_{effort}` | `zen_sol_worker_max` | `~/.config/opencode/agents/` |
+| Codex | `{luna\|terra\|sol\|astra}_worker_{effort}` | `luna_worker_max` | `~/.codex/agents/` |
+| OpenCode Zen (mixed pricing) | `zen_{family}_worker_{effort}` | `zen_sol_worker_max` | `~/.config/opencode/agents/` |
 | OpenCode Go (subscription) | `go_{family}_worker_{effort}` | `go_luna_worker_high` | `~/.config/opencode/agents/` |
 | MiniMax Token Plan (subscription) | `mm_{fast\|m3\|flash}_worker_{effort}` | `mm_flash_worker_high` | `~/.config/opencode/agents/` + Claude/Agy bridges in `~/.claude/agents/`, `~/.agy/agents/` |
 
