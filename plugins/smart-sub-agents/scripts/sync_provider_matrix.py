@@ -70,7 +70,7 @@ def tier_guess(model_id: str) -> str:
         return "balanced"
     if any(x in low for x in ("flash", "lite", "nano", "mini", "free", "luna", "haiku", "air")):
         return "budget"
-    if any(x in low for x in ("opus", "sol", "pro", "max", "fable", "ultra")):
+    if any(x in low for x in ("opus", "sol", "astra", "pro", "max", "fable", "ultra")):
         return "quality"
     return "balanced"
 
