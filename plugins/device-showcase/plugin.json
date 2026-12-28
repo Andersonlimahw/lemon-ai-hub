@@ -1,0 +1,25 @@
+{
+  "name": "device-showcase",
+  "version": "1.0.0",
+  "description": "Builds a product page around real devices: an endless shelf of iPhones and MacBooks, then one full field of colour per product, with parallax and a laptop that opens and scrolls its site. Ships the device renders, CSS, script, capture, checks and film.",
+  "author": {
+    "name": "Anderson Lima",
+    "url": "https://andersonlimahw.github.io"
+  },
+  "license": "MIT",
+  "keywords": [
+    "skill",
+    "lemon-ai-hub",
+    "device-showcase",
+    "device-mockup",
+    "iphone-mockup",
+    "macbook-mockup",
+    "product-showcase",
+    "portfolio",
+    "parallax",
+    "scroll-driven-animations",
+    "infinite-scroll",
+    "design",
+    "frontend"
+  ]
+}

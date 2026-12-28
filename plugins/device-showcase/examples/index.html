@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>device-showcase: four invented products</title>
+    <meta name="description" content="An example page for the device-showcase skill. The four products are invented." />
+    <link rel="stylesheet" href="../assets/showcase.css" />
+    <style>
+      body {
+        margin: 0;
+        font: 500 1.0625rem/1.5 "Avenir Next", "Segoe UI", system-ui, sans-serif;
+      }
+
+      .ds {
+        --ds-canvas: #dce8ee;
+        --ds-text: #10222b;
+        --ds-muted: #455a64;
+        --ds-ink: #10222b;
+        --ds-paper: #f4fbfa;
+        --ds-display: "Avenir Next Condensed", "Bahnschrift SemiCondensed", "Roboto Condensed", "Arial Narrow", sans-serif;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="ds" data-device-showcase>
+      <section class="ds-hero">
+        <div class="ds-intro">
+          <h1>For work that keeps its own time.</h1>
+          <p>Tides, dough, seasons and late shifts. Four invented products, drawn for this example.</p>
+        </div>
+        <div class="ds-shelf" aria-hidden="true">
+          <div class="ds-depth" data-depth="far">
+            <div class="ds-lane">
+              <div class="ds-group">
+                <a class="ds-item" href="#latebell" tabindex="-1">
+                  <div class="ds-mac">
+                    <div class="ds-mac-body">
+                      <div class="ds-mac-lid">
+                        <div class="ds-mac-screen" style="--screen: #17100f">
+                          <div class="ds-mac-view"><img class="ds-mac-page" src="img/latebell.webp" alt="" width="1400" height="2520" /></div>
+                        </div>
+                        <img class="ds-mac-frame" src="../assets/devices/mac-space-black-lid.webp" alt="" width="1785" height="1203" />
+                      </div>
+                      <img class="ds-mac-base" src="../assets/devices/mac-space-black-base.webp" alt="" width="2097" height="72" />
+                    </div>
+                  </div>
+                </a>
+                <a class="ds-item" href="#rowcrop" tabindex="-1">
+                  <div class="ds-mac">
+                    <div class="ds-mac-body">
+                      <div class="ds-mac-lid">
+                        <div class="ds-mac-screen" style="--screen: #fbfdf4">
+                          <div class="ds-mac-view"><img class="ds-mac-page" src="img/rowcrop.webp" alt="" width="1400" height="2707" /></div>
+                        </div>
+                        <img class="ds-mac-frame" src="../assets/devices/mac-silver-lid.webp" alt="" width="1785" height="1203" />
+                      </div>
+                      <img class="ds-mac-base" src="../assets/devices/mac-silver-base.webp" alt="" width="2097" height="72" />
+                    </div>
+                  </div>
+                </a>
+              </div>
+            </div>
+          </div>
+          <div class="ds-depth" data-depth="near">
+            <div class="ds-lane">
+              <div class="ds-group">
+                <a class="ds-item" href="#saltline" tabindex="-1"><img class="ds-phone" src="img/saltline-turned.webp" alt="" width="1061" height="2076" /></a>
+                <a class="ds-item" href="#crumbwise" tabindex="-1"><img class="ds-phone" src="img/crumbwise-turned.webp" alt="" width="1061" height="2076" /></a>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="ds-foot">
+          <nav class="ds-index" aria-label="Products">
+            <div>
+              <p id="index-apps">Apps</p>
+              <ul aria-labelledby="index-apps">
+                <li><a href="#saltline">Saltline</a></li>
+                <li><a href="#crumbwise">Crumbwise</a></li>
+              </ul>
+            </div>
+            <div>
+              <p id="index-sites">Websites</p>
+              <ul aria-labelledby="index-sites">
+                <li><a href="#latebell">Latebell</a></li>
+                <li><a href="#rowcrop">Rowcrop</a></li>
+              </ul>
+            </div>
+          </nav>
+          <button class="ds-toggle" type="button" hidden data-pause="Pause motion" data-play="Resume motion">Pause motion</button>
+        </div>
+      </section>
+
+      <section aria-labelledby="apps">
+        <h2 class="ds-heading" id="apps">Apps</h2>
+        <div class="ds-fields">
+          <article class="ds-field" id="saltline" data-kind="phones" data-ink="light" data-drift="left" style="--field: #0f4c5c" aria-labelledby="saltline-name">
+            <div class="ds-panel">
+              <div class="ds-scene" aria-hidden="true">
+                <p class="ds-word">Saltline</p>
+                <div class="ds-trio">
+                  <div class="ds-stand" data-place="left"><img class="ds-phone" src="img/saltline-left.webp" alt="" width="1061" height="2076" loading="lazy" /></div>
+                  <div class="ds-stand" data-place="right"><img class="ds-phone" src="img/saltline-right.webp" alt="" width="1061" height="2076" loading="lazy" /></div>
+                  <div class="ds-stand" data-place="front"><img class="ds-phone" src="img/saltline-front.webp" alt="" width="1061" height="2076" loading="lazy" /></div>
+                </div>
+              </div>
+              <div class="ds-label">
+                <div class="ds-label-grid">
+                  <h3 class="ds-name" id="saltline-name">Saltline</h3>
+                  <div class="ds-text"><p>Knows when the sandbar is dry, and when you should already be back.</p></div>
+                  <a class="ds-action" href="#saltline">See Saltline</a>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <article class="ds-field" id="crumbwise" data-kind="phones" data-ink="dark" data-drift="right" style="--field: #f0a63a" aria-labelledby="crumbwise-name">
+            <div class="ds-panel">
+              <div class="ds-scene" aria-hidden="true">
+                <p class="ds-word">Crumbwise</p>
+                <div class="ds-trio">
+                  <div class="ds-stand" data-place="left"><img class="ds-phone" src="img/crumbwise-left.webp" alt="" width="1061" height="2076" loading="lazy" /></div>
+                  <div class="ds-stand" data-place="right"><img class="ds-phone" src="img/crumbwise-right.webp" alt="" width="1061" height="2076" loading="lazy" /></div>
+                  <div class="ds-stand" data-place="front"><img class="ds-phone" src="img/crumbwise-front.webp" alt="" width="1061" height="2076" loading="lazy" /></div>
+                </div>
+              </div>
+              <div class="ds-label">
+                <div class="ds-label-grid">
+                  <h3 class="ds-name" id="crumbwise-name">Crumbwise</h3>
+                  <div class="ds-text"><p>Starts from the hour you want warm bread and works backwards.</p></div>
+                  <a class="ds-action" href="#crumbwise">See Crumbwise</a>
+                </div>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section aria-labelledby="sites">
+        <h2 class="ds-heading" id="sites">Websites</h2>
+        <div class="ds-fields">
+          <article class="ds-field" id="latebell" data-kind="mac" data-ink="dark" data-drift="left" style="--field: #ff7a5c" aria-labelledby="latebell-name">
+            <div class="ds-panel">
+              <div class="ds-scene" aria-hidden="true">
+                <p class="ds-word">Latebell</p>
+                <div class="ds-mac">
+                  <div class="ds-mac-body">
+                    <div class="ds-mac-lid">
+                      <div class="ds-mac-screen" style="--screen: #17100f">
+                        <div class="ds-mac-view"><img class="ds-mac-page" src="img/latebell.webp" alt="" width="1400" height="2520" loading="lazy" /></div>
+                      </div>
+                      <img class="ds-mac-frame" src="../assets/devices/mac-space-black-lid.webp" alt="" width="1785" height="1203" loading="lazy" />
+                    </div>
+                    <img class="ds-mac-base" src="../assets/devices/mac-space-black-base.webp" alt="" width="2097" height="72" loading="lazy" />
+                  </div>
+                </div>
+              </div>
+              <div class="ds-label">
+                <div class="ds-label-grid">
+                  <h3 class="ds-name" id="latebell-name">Latebell</h3>
+                  <div class="ds-text"><p>The kitchen rota, settled before the first order comes in.</p></div>
+                  <a class="ds-action" href="#latebell">See Latebell</a>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <article class="ds-field" id="rowcrop" data-kind="mac" data-ink="dark" data-drift="right" style="--field: #a9d65c" aria-labelledby="rowcrop-name">
+            <div class="ds-panel">
+              <div class="ds-scene" aria-hidden="true">
+                <p class="ds-word">Rowcrop</p>
+                <div class="ds-mac">
+                  <div class="ds-mac-body">
+                    <div class="ds-mac-lid">
+                      <div class="ds-mac-screen" style="--screen: #fbfdf4">
+                        <div class="ds-mac-view"><img class="ds-mac-page" src="img/rowcrop.webp" alt="" width="1400" height="2707" loading="lazy" /></div>
+                      </div>
+                      <img class="ds-mac-frame" src="../assets/devices/mac-silver-lid.webp" alt="" width="1785" height="1203" loading="lazy" />
+                    </div>
+                    <img class="ds-mac-base" src="../assets/devices/mac-silver-base.webp" alt="" width="2097" height="72" loading="lazy" />
+                  </div>
+                </div>
+              </div>
+              <div class="ds-label">
+                <div class="ds-label-grid">
+                  <h3 class="ds-name" id="rowcrop-name">Rowcrop</h3>
+                  <div class="ds-text"><p>One line for each row you plant, and next spring already knows.</p></div>
+                  <a class="ds-action" href="#rowcrop">See Rowcrop</a>
+                </div>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+    </main>
+    <script src="../assets/showcase.js" defer></script>
+  </body>
+</html>
