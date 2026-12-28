@@ -91,6 +91,11 @@ async function runs(page) {
   if (!(await moved()).every(Boolean)) wrong.push("a lane does not run");
   await toggle.click();
   if ((await moved()).some(Boolean)) wrong.push("the button does not pause the shelf");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await drawn(page);
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await drawn(page);
+  if ((await moved()).some(Boolean)) wrong.push("the shelf loses its pause when motion preferences change");
   await toggle.click();
   if (!(await moved()).every(Boolean)) wrong.push("the button does not start the shelf again");
   await page.evaluate(() => scrollTo({ top: innerHeight * 2, behavior: "instant" }));
@@ -356,7 +361,8 @@ const checks = [
 /** Puts stills side by side in one picture. */
 async function sheet(browser, stills, columns, file) {
   const page = await browser.newPage({ viewport: { width: 1800, height: 100 } });
-  const cells = stills.map(({ label, data }) => `<figure><img src="data:image/jpeg;base64,${data.toString("base64")}"><figcaption>${label}</figcaption></figure>`);
+  const escapeText = (text) => text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+  const cells = stills.map(({ label, data }) => `<figure><img src="data:image/jpeg;base64,${data.toString("base64")}"><figcaption>${escapeText(label)}</figcaption></figure>`);
   await page.setContent(`<style>body{margin:0;padding:12px;background:#777;display:grid;grid-template-columns:repeat(${columns},1fr);gap:12px;font:15px system-ui;color:#fff}figure{margin:0}img{display:block;width:100%}</style>${cells.join("")}`);
   await page.screenshot({ path: file, fullPage: true });
   await page.close();

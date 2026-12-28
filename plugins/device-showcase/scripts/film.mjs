@@ -134,14 +134,25 @@ async function shoot(page, frame) {
   return page.screenshot({ type: "jpeg", quality: 95 });
 }
 
-for (let first = 0; first < frames && encoder.exitCode === null; first += CAMERAS) {
+for (let first = 0; first < frames && encoder.exitCode === null && encoder.signalCode === null; first += CAMERAS) {
   const batch = pages.slice(0, frames - first).map((page, index) => shoot(page, first + index));
   for (const picture of await Promise.all(batch)) {
-    if (!encoder.stdin.write(picture)) await Promise.race([once(encoder.stdin, "drain"), ended]);
+    if (encoder.stdin.destroyed) break;
+    if (!encoder.stdin.write(picture)) {
+      await new Promise((resolve) => {
+        function resume() {
+          encoder.stdin.off("drain", resume);
+          encoder.stdin.off("close", resume);
+          resolve();
+        }
+        encoder.stdin.once("drain", resume);
+        encoder.stdin.once("close", resume);
+      });
+    }
   }
 }
 encoder.stdin.end();
-const [code] = await ended;
+const [code, signal] = await ended;
 await browser.close();
-if (code) fail(`ffmpeg ended with ${code}.`);
+if (code !== 0) fail(`ffmpeg ended with ${signal ?? code}.`);
 console.log(`${file}  ${width} x ${height}, ${(frames / fps).toFixed(1)} s at ${fps} fps`);

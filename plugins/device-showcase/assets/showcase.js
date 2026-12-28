@@ -148,6 +148,7 @@
     }
 
     fill();
+    matchMedia("(prefers-reduced-motion: reduce)").addEventListener("change", apply, { signal });
     shelf.addEventListener("pointerdown", onPointerDown, { signal });
     shelf.addEventListener("pointermove", onPointerMove, { signal });
     // The hand may leave the shelf before it lets go.
