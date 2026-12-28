@@ -15,6 +15,8 @@
  */
 import { spawn } from "node:child_process";
 import { once } from "node:events";
+import { mkdir } from "node:fs/promises";
+import { dirname } from "node:path";
 import { parseArgs } from "node:util";
 
 import { address, drawn, fail, launch, visit, walk } from "./browser.mjs";
@@ -87,6 +89,7 @@ function camera(points) {
   };
 }
 
+await mkdir(dirname(file), { recursive: true });
 const browser = await launch();
 const pages = await Promise.all(
   Array.from({ length: CAMERAS }, async () => {
@@ -108,6 +111,9 @@ const encoder = spawn("ffmpeg", [
   "-c:v", "libx264", "-preset", "medium", "-crf", "18", "-movflags", "+faststart", file,
 ], { stdio: ["pipe", "inherit", "inherit"] });
 encoder.on("error", () => fail("ffmpeg was not found. Install it and run this again."));
+const ended = once(encoder, "close");
+// If ffmpeg gives up, its exit code tells the story. The broken pipe is only the echo.
+encoder.stdin.on("error", () => {});
 
 async function shoot(page, frame) {
   const time = frame / fps;
@@ -128,14 +134,14 @@ async function shoot(page, frame) {
   return page.screenshot({ type: "jpeg", quality: 95 });
 }
 
-for (let first = 0; first < frames; first += CAMERAS) {
+for (let first = 0; first < frames && encoder.exitCode === null; first += CAMERAS) {
   const batch = pages.slice(0, frames - first).map((page, index) => shoot(page, first + index));
   for (const picture of await Promise.all(batch)) {
-    if (!encoder.stdin.write(picture)) await once(encoder.stdin, "drain");
+    if (!encoder.stdin.write(picture)) await Promise.race([once(encoder.stdin, "drain"), ended]);
   }
 }
 encoder.stdin.end();
-const [code] = await once(encoder, "close");
+const [code] = await ended;
 await browser.close();
 if (code) fail(`ffmpeg ended with ${code}.`);
 console.log(`${file}  ${width} x ${height}, ${(frames / fps).toFixed(1)} s at ${fps} fps`);

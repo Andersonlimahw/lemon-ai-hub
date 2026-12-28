@@ -7,11 +7,12 @@
  * --locale pt-BR   language the page is asked in
  * --theme dark     colour scheme the page is asked in, light if absent
  * --keep 0,2,4     sections that stay, counted from 0: leave out what nobody has checked
+ * --wait 2000      milliseconds more before the picture, for a screen that is still loading
  * --height 3300    the most the tall picture may measure, in CSS pixels
  */
 import { parseArgs } from "node:util";
 
-import { address, fail, launch, visit, walk } from "./browser.mjs";
+import { address, fail, launch, quiet, visit, walk } from "./browser.mjs";
 
 const { positionals, values } = parseArgs({
   allowPositionals: true,
@@ -20,11 +21,12 @@ const { positionals, values } = parseArgs({
     locale: { type: "string", default: "en-US" },
     theme: { type: "string", default: "light" },
     keep: { type: "string" },
+    wait: { type: "string", default: "0" },
     height: { type: "string", default: "3300" },
   },
 });
 const [url, file] = positionals;
-if (!url || !file) fail("Usage: node capture.mjs <url> <file.png> [--phone] [--locale pt-BR] [--theme dark] [--keep 0,2,4] [--height 3300]");
+if (!url || !file) fail("Usage: node capture.mjs <url> <file.png> [--phone] [--locale pt-BR] [--theme dark] [--keep 0,2,4] [--wait 2000] [--height 3300]");
 
 const browser = await launch();
 const page = await browser.newPage({
@@ -38,6 +40,8 @@ const page = await browser.newPage({
   locale: values.locale,
 });
 await visit(page, address(url));
+await quiet(page);
+await page.waitForTimeout(Number(values.wait));
 
 if (values.phone) {
   await page.screenshot({ path: file });
@@ -62,6 +66,7 @@ if (values.phone) {
     return last ? Math.round(last.getBoundingClientRect().bottom + scrollY) : 0;
   }, values.keep?.split(",").map(Number));
   if (!bottom) fail(`--keep ${values.keep} names a section this page does not have.`);
+  if (bottom < 800) fail(`The page is ${bottom} px tall and the display of the MacBook shows 800. Keep more sections.`);
   await page.screenshot({ path: file, fullPage: true, clip: { x: 0, y: 0, width: 1280, height: Math.min(bottom, Number(values.height)) } });
 }
 await browser.close();

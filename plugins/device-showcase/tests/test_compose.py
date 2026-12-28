@@ -1,8 +1,10 @@
+import argparse
 import json
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 import numpy as np
 from PIL import Image
@@ -69,6 +71,45 @@ class Screen(unittest.TestCase):
                 compose.load_screen(path)
             Image.new("RGB", (440, 956)).save(path)
             self.assertEqual(compose.load_screen(path).size, compose.SCREEN)
+
+
+class Commands(unittest.TestCase):
+    """What SKILL.md tells people to run."""
+
+    def run_app(self, folder, finish):
+        paths = []
+        for name, colour in (("front", "red"), ("left", "lime"), ("right", "blue")):
+            paths.append(str(folder / f"{name}.png"))
+            Image.new("RGB", compose.SCREEN, colour).save(paths[-1])
+        with mock.patch.object(sys, "argv", ["compose.py", "app", "tides", *paths, "--finish", finish, "--out", str(folder / "out")]):
+            compose.main()
+
+    def test_app_puts_each_screen_in_its_place(self):
+        with tempfile.TemporaryDirectory() as name:
+            self.run_app(Path(name), "silver")
+            seen = {}
+            for part in ("front", "left", "right", "turned"):
+                picture = Image.open(Path(name) / "out" / f"tides-{part}.webp").convert("RGBA")
+                seen[part] = (np.argmax(picture.getpixel((picture.width // 2, picture.height // 2))[:3]), np.asarray(picture)[..., 3])
+            self.assertEqual({part: channel for part, (channel, _) in seen.items()}, {"front": 0, "left": 1, "right": 2, "turned": 0})
+            self.assertLess(np.abs(seen["turned"][1].astype(int) - seen["right"][1]).max(), 8)
+            self.assertGreater(np.abs(seen["turned"][1].astype(int) - seen["left"][1]).max(), 200)
+
+    def test_app_refuses_an_unknown_finish(self):
+        with tempfile.TemporaryDirectory() as name, self.assertRaisesRegex(SystemExit, "gold"):
+            self.run_app(Path(name), "gold")
+
+    def test_mac_opens_the_window_and_keeps_the_camera(self):
+        box = lambda x0, y0, x1, y1: [[x0, y0], [x1, y0], [x1, y1], [x0, y1]]
+        with tempfile.TemporaryDirectory() as name:
+            folder = Path(name)
+            outline = {"display": box(20, 10, 180, 110), "corners": box(20, 10, 180, 110), "island": box(90, 10, 110, 16), "distance_over_width": 4}
+            (folder / "mac.json").write_text(json.dumps(outline))
+            Image.new("RGBA", (200, 120), "grey").save(folder / "mac-silver-lid.png")
+            Image.new("RGBA", (200, 120), "grey").save(folder / "mac-silver-base.png")
+            compose.cut_mac(argparse.Namespace(renders=folder, out=folder, finish="silver"))
+            lid = Image.open(folder / "mac-silver-lid.webp").convert("RGBA")
+            self.assertEqual([lid.getpixel(point)[3] for point in ((100, 60), (100, 13), (5, 60))], [0, 255, 255])
 
 
 if __name__ == "__main__":

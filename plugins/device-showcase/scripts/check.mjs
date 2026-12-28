@@ -52,6 +52,7 @@ const fits = (page) =>
       const text = field.querySelector(".ds-text")?.getBoundingClientRect();
       if (name.lines > 1 || name.right > edge) wrong.push(`the name of #${field.id} does not fit on one line`);
       if (text && text.top < name.box.bottom - 1 && name.right > text.left) wrong.push(`the name of #${field.id} runs into its text`);
+      if (text && innerWidth >= 1024 && text.width < 200) wrong.push(`the text of #${field.id} has only ${Math.round(text.width)} px: shorten the name or the action`);
       for (const action of field.querySelectorAll(".ds-action")) {
         const { lines, box } = measure(action);
         if (lines > 1 || box.right > edge) wrong.push(`the action of #${field.id} does not fit on one line`);
@@ -99,6 +100,34 @@ async function runs(page) {
   return wrong;
 }
 
+/** Throws the shelf hard to the right at several moments of its lap, then lets go outside it. */
+async function survives(page) {
+  const wrong = new Set();
+  const moves = async () => {
+    const before = await lanes(page);
+    await page.waitForTimeout(400);
+    const after = await lanes(page);
+    return before.every((x, index) => Math.abs(after[index] - x) > 1);
+  };
+  const box = await page.locator(".ds-shelf").boundingBox();
+  const y = box.y + box.height / 2;
+  for (let turn = 0; turn < 5; turn++) {
+    await page.mouse.move(200, y);
+    await page.mouse.down();
+    await page.mouse.move(700, y, { steps: 4 });
+    await page.mouse.up();
+    await page.waitForTimeout(2300);
+    if (!(await moves())) wrong.add("the shelf stands still after a throw to the right");
+  }
+  const edge = box.y + box.height - 2;
+  await page.mouse.move(400, edge);
+  await page.mouse.down();
+  await page.mouse.move(400, edge + 5);
+  await page.mouse.up();
+  if (!(await moves())) wrong.add("the shelf stays in the hand after a release outside it");
+  return [...wrong];
+}
+
 async function endless(page) {
   const wrong = new Set();
   await page.locator(".ds-toggle").click();
@@ -127,16 +156,29 @@ async function endless(page) {
   if ((await hash()) !== start) wrong.add("a drag counts as a click");
 
   // A press that does not travel is still a click on the device under it.
-  const target = await page.evaluate(() => {
-    for (const item of document.querySelectorAll(".ds-depth[data-depth=near] .ds-item")) {
-      const { left, width, top, height } = item.getBoundingClientRect();
-      if (left > 0 && left + width < innerWidth) return { x: left + width / 2, y: top + height / 2, hash: item.hash };
-    }
-    return null;
-  });
-  if (target?.hash) {
-    await page.mouse.click(target.x, target.y);
-    if ((await hash()) !== target.hash) wrong.add("a click on a device does not lead to its field");
+  for (const depth of await page.locator(".ds-depth").evaluateAll((all) => all.map((lane) => lane.dataset.depth))) {
+    await page.evaluate(() => {
+      history.replaceState(null, "", location.pathname + location.search);
+      scrollTo({ top: 0, behavior: "instant" });
+    });
+    // The parallax follows the scroll one frame later.
+    await drawn(page);
+    await drawn(page);
+    const target = await page.evaluate((lane) => {
+      const items = [...document.querySelectorAll(`.ds-depth[data-depth=${lane}] .ds-item`)];
+      if (!items.some((item) => item.hash)) return "no links";
+      for (const item of items) {
+        const { left, width, top, height } = item.getBoundingClientRect();
+        for (let share = 0.05; share < 1; share += 0.05) {
+          const [x, y] = [left + width * share, top + height * 0.6];
+          if (x > 0 && x < innerWidth && item.contains(document.elementFromPoint(x, y))) return { x, y, hash: item.hash };
+        }
+      }
+      return null;
+    }, depth);
+    if (target === "no links") continue;
+    if (target) await page.mouse.click(target.x, target.y);
+    if (!target || (await hash()) !== target.hash) wrong.add(`a click on a device of the ${depth} lane does not lead to its field`);
   }
   return [...wrong];
 }
@@ -176,20 +218,25 @@ async function reached(page) {
   const tab = values.browser === "webkit" ? "Alt+Tab" : "Tab";
   for (const [key, first] of [[tab, 0], [`Shift+${tab}`, count - 1]]) {
     await controls.nth(first).focus();
-    for (let step = 0; step < count - 1; step++) {
+    const seen = new Set([first]);
+    // Links between the groups of fields are fine, so there is room for more steps.
+    for (let step = 0; step < count + 20 && seen.size < count; step++) {
       await page.keyboard.press(key);
       await drawn(page);
       await drawn(page);
+      const at = await controls.evaluateAll((all) => all.indexOf(document.activeElement));
+      if (at < 0) continue;
+      seen.add(at);
       const covered = await page.evaluate(() => {
         const element = document.activeElement;
         const field = element.closest(".ds-field");
-        if (!field) return "a control outside the fields, or on none";
         const box = element.getBoundingClientRect();
         const top = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
         return top && (element.contains(top) || top.contains(element)) ? null : `"${element.textContent.trim()}" in #${field.id} while it is covered`;
       });
       if (covered) wrong.add(`${key} lands on ${covered}`);
     }
+    if (seen.size < count) wrong.add(`${key} reaches ${seen.size} of ${count} controls in the fields`);
   }
   return [...wrong];
 }
@@ -222,7 +269,7 @@ const calm = (page) =>
     for (const scene of document.querySelectorAll(".ds-scene")) {
       const { id } = scene.closest(".ds-field");
       const line = scene.getBoundingClientRect().bottom;
-      const off = [...scene.querySelectorAll(".ds-phone, .ds-mac")].filter((device) => Math.abs(device.getBoundingClientRect().bottom - line) > 12);
+      const off = [...scene.querySelectorAll(".ds-phone, .ds-mac, .ds-object")].filter((device) => Math.abs(device.getBoundingClientRect().bottom - line) > 12);
       if (off.length) wrong.push(`${off.length} devices of #${id} are not on the line`);
       if (getComputedStyle(scene.parentElement).position === "sticky") wrong.push(`#${id} still covers the one before it`);
     }
@@ -232,24 +279,27 @@ const calm = (page) =>
 const readable = (page) =>
   page.evaluate(() => {
     const context = Object.assign(document.createElement("canvas"), { width: 1, height: 1 }).getContext("2d", { willReadFrequently: true });
-    const luminance = (colour) => {
-      context.clearRect(0, 0, 1, 1);
+    const paint = (colour, opacity = 1) => {
+      context.globalAlpha = opacity;
       context.fillStyle = colour;
       context.fillRect(0, 0, 1, 1);
+    };
+    const luminance = () => {
       const [r, g, b] = [...context.getImageData(0, 0, 1, 1).data].map((value) => (value / 255 <= 0.04045 ? value / 255 / 12.92 : ((value / 255 + 0.055) / 1.055) ** 2.4));
       return 0.2126 * r + 0.7152 * g + 0.0722 * b;
     };
-    const behind = (element) => {
-      for (let node = element; node; node = node.parentElement) {
-        const { backgroundColor } = getComputedStyle(node);
-        if (!/^rgba\(.*, 0\)$|transparent/.test(backgroundColor)) return backgroundColor;
-      }
-      return "white";
-    };
     return [...document.querySelectorAll(".ds-intro :is(h1, p), .ds-heading, .ds-index :is(p, a), .ds-toggle, .ds-name, .ds-text, .ds-action")].flatMap((element) => {
-      const [dark, light] = [luminance(getComputedStyle(element).color), luminance(behind(element))].sort((a, b) => a - b);
+      const nodes = [];
+      for (let node = element; node; node = node.parentElement) nodes.unshift(getComputedStyle(node));
+      const label = `"${element.textContent.trim().slice(0, 40)}"`;
+      if (nodes.some((style) => style.backgroundImage !== "none")) return [`${label} stands on a picture or a gradient, where its contrast cannot be measured`];
+      paint("white");
+      for (const style of nodes) paint(style.backgroundColor);
+      const ground = luminance();
+      paint(getComputedStyle(element).color, nodes.reduce((total, style) => total * style.opacity, 1));
+      const [dark, light] = [luminance(), ground].sort((a, b) => a - b);
       const ratio = (light + 0.05) / (dark + 0.05);
-      return ratio >= 4.5 ? [] : [`"${element.textContent.trim().slice(0, 40)}" has a contrast of ${ratio.toFixed(2)}, and needs 4.5`];
+      return ratio >= 4.5 ? [] : [`${label} has a contrast of ${ratio.toFixed(2)}, and needs 4.5`];
     });
   });
 
@@ -291,6 +341,7 @@ const checks = [
   { name: "every picture loads and the console is quiet", size: DESKTOP, run: loads },
   ...[320, 375, 768, 1024, 1440, 2560].map((width) => ({ name: `everything fits at ${width} px`, size: [width, 900], run: fits })),
   { name: "the shelf runs, pauses and rests off screen", size: DESKTOP, needs: ".ds-shelf", run: runs },
+  { name: "the shelf runs on after a throw", size: DESKTOP, needs: ".ds-shelf", run: survives },
   ...[1440, 3440].map((width) => ({ name: `the shelf has no end at ${width} px`, size: [width, 900], needs: ".ds-shelf", run: endless })),
   { name: "the index leads to each field", size: DESKTOP, needs: ".ds-index", run: leads },
   { name: "the index leads to each field on a phone", size: PHONE, needs: ".ds-index", run: leads },

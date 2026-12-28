@@ -41,11 +41,11 @@ The names need a heavy type. If the site has none, use its text type at the heav
 ```html
 <div class="ds-shelf" aria-hidden="true">
   <div class="ds-depth" data-depth="far"><div class="ds-lane"><div class="ds-group">
-    <a class="ds-item" href="#rowcrop" tabindex="-1" draggable="false"><!-- .ds-mac, as in part 4 --></a>
+    <a class="ds-item" href="#rowcrop" tabindex="-1"><!-- .ds-mac, as in part 4 --></a>
   </div></div></div>
   <div class="ds-depth" data-depth="near"><div class="ds-lane"><div class="ds-group">
-    <a class="ds-item" href="#saltline" tabindex="-1" draggable="false">
-      <img class="ds-phone" src="img/saltline-turned.webp" alt="" width="1061" height="2076" draggable="false">
+    <a class="ds-item" href="#saltline" tabindex="-1">
+      <img class="ds-phone" src="img/saltline-turned.webp" alt="" width="1061" height="2076">
     </a>
   </div></div></div>
 </div>

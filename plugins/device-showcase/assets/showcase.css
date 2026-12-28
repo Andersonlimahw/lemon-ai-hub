@@ -192,6 +192,7 @@
   block-size: clamp(15rem, 42svh, 26rem);
   margin-block-start: clamp(1.25rem, 4svh, 3rem);
   overflow: clip;
+  direction: ltr;
   user-select: none;
 }
 
@@ -200,6 +201,8 @@
   inset-block-end: 0;
   inset-inline-start: 0;
   margin-inline-start: var(--first);
+  /* The near lane lies over the far one: only the devices take the pointer. */
+  pointer-events: none;
 }
 
 .ds-depth[data-depth="far"] {
@@ -211,12 +214,12 @@
 }
 
 /*
- * showcase.js puts one copy of the group before it and the others after it, and
- * measures --lap, the width of one group. The first copy hangs out to the left,
+ * showcase.js puts --before copies in front of the group and the others after it,
+ * and measures --lap, the width of one group. The first ones hang out to the left,
  * so the row is full on both sides and what was already there does not move.
  */
 .ds-shelf[data-endless] .ds-group:first-child {
-  margin-inline-start: calc(-1 * var(--lap));
+  margin-inline-start: calc(-1 * var(--before) * var(--lap));
 }
 
 .ds-lane {
@@ -238,6 +241,7 @@
 .ds-item {
   display: flex;
   align-items: flex-end;
+  pointer-events: auto;
 }
 
 .ds-depth[data-depth="far"] .ds-item {
@@ -346,6 +350,7 @@
   position: relative;
   block-size: min(128vw, 44rem);
   overflow: clip;
+  direction: ltr;
 }
 
 .ds-field[data-kind="mac"] .ds-scene {
@@ -429,10 +434,11 @@
   gap: 1rem;
 }
 
-/* A long name shrinks until it fits on its line. */
+/* A long name shrinks until it fits in its share of the label. */
 .ds-name {
+  --name-share: 96cqi;
   font-family: var(--ds-display);
-  font-size: min(clamp(2.25rem, 1.5rem + 2.6vw, 4.5rem), 96cqi / var(--name-width, 1));
+  font-size: min(clamp(2.25rem, 1.5rem + 2.6vw, 4.5rem), var(--name-share) / var(--name-width, 1));
   font-weight: var(--ds-display-weight);
   line-height: 1.05;
   letter-spacing: -0.02em;
@@ -502,6 +508,10 @@
     column-gap: 3rem;
   }
 
+  .ds-name {
+    --name-share: 42cqi;
+  }
+
   .ds-trio {
     --out: calc(var(--tall) * 0.47);
     --in: calc(var(--tall) * 0.24);
@@ -545,7 +555,7 @@
 @media (prefers-reduced-motion: no-preference) {
   .ds-shelf[data-endless] {
     cursor: grab;
-    touch-action: pan-y;
+    touch-action: pan-y pinch-zoom;
   }
 
   .ds-shelf[data-endless]:active {

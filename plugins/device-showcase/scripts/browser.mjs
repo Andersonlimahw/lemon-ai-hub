@@ -32,9 +32,16 @@ export function fail(message) {
 
 /** Opens the page, or stops with the answer of the site. */
 export async function visit(page, url) {
-  const answer = await page.goto(url, { waitUntil: "load", timeout: 30_000 });
+  const answer = await page.goto(url, { waitUntil: "load", timeout: 30_000 }).catch((error) =>
+    fail(`${url} did not open: ${error.message.split("\n")[0]}\nAn address needs its http:// or https://. Anything else is read as a file.`),
+  );
   if (answer && !answer.ok()) fail(`${url} answered ${answer.status()}.`);
   await page.evaluate(() => document.fonts.ready);
+}
+
+/** Waits until the page has stopped asking for data, or ten seconds. */
+export async function quiet(page) {
+  await page.waitForLoadState("networkidle", { timeout: 10_000 }).catch(() => {});
 }
 
 /** Walks the page once, so everything that waits for the scroll is there. */
@@ -47,7 +54,7 @@ export async function walk(page, limit = Infinity) {
     }
     scrollTo({ top: 0, behavior: "instant" });
   }, limit === Infinity ? Number.MAX_SAFE_INTEGER : limit);
-  await page.waitForLoadState("networkidle", { timeout: 10_000 }).catch(() => {});
+  await quiet(page);
 }
 
 /** Lets the page draw what the last step changed. */

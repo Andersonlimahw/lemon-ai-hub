@@ -19,6 +19,12 @@
   /** The far lane follows the hand more slowly than the near one. */
   const FOLLOW = { near: 1, far: 0.55 };
 
+  /** The fastest throw, in pixels per millisecond. */
+  const TOP_SPEED = 4;
+
+  /** A lane waits before its first lap, so the hand moves it far from there and can pull it back. */
+  const LAPS = 100;
+
   /** The row reaches this many windows, so it still covers one after the parallax. */
   const REACH = 1.25;
 
@@ -31,7 +37,7 @@
   function mountShelf(shelf, toggle, signal) {
     const depths = [...shelf.querySelectorAll(".ds-depth")];
     const hold = { paused: false, away: false, dragging: false };
-    const drag = { x: 0, travel: 0, speed: 0, time: 0 };
+    const drag = { id: 0, x: 0, travel: 0, speed: 0, time: 0 };
     let settle = 0;
 
     function fill() {
@@ -45,9 +51,14 @@
           clone.dataset.copy = "";
           return clone;
         };
-        if (lane.children.length === 1) group.before(copy());
-        const needed = Math.ceil((shelf.clientWidth * REACH) / width) + 2;
+        // The row starts at --first, so these reach back to the left edge of the window.
+        const first = parseFloat(getComputedStyle(depth).marginInlineStart);
+        const before = Math.max(1, Math.ceil(first / width));
+        const place = () => [...lane.children].indexOf(group);
+        while (place() < before) group.before(copy());
+        const needed = place() + 1 + Math.ceil((shelf.clientWidth * REACH) / width);
         while (lane.children.length < needed) lane.append(copy());
+        depth.style.setProperty("--before", place());
         depth.style.setProperty("--items", group.children.length);
         depth.style.setProperty("--lap", `${width}px`);
       }
@@ -78,24 +89,26 @@
     function push(pixels) {
       for (const { animation, duration, rate } of lanes()) {
         const time = Number(animation.currentTime) - pixels * rate;
-        animation.currentTime = ((time % duration) + duration) % duration;
+        animation.currentTime = LAPS * duration + (time % duration);
       }
     }
 
     function onPointerDown(event) {
-      if (event.button !== 0 || lanes().length === 0) return;
+      if (event.button !== 0 || hold.dragging || lanes().length === 0) return;
       cancelAnimationFrame(settle);
       for (const { animation } of lanes()) animation.updatePlaybackRate(1);
-      Object.assign(drag, { x: event.clientX, travel: 0, speed: 0, time: event.timeStamp });
+      Object.assign(drag, { id: event.pointerId, x: event.clientX, travel: 0, speed: 0, time: event.timeStamp });
       hold.dragging = true;
       apply();
     }
 
     function onPointerMove(event) {
-      if (!hold.dragging) return;
+      if (!hold.dragging || event.pointerId !== drag.id) return;
+      // Released outside the window, where nobody could tell.
+      if (event.buttons === 0) return onPointerEnd(event);
       const step = event.clientX - drag.x;
       drag.travel += Math.abs(step);
-      drag.speed = step / Math.max(event.timeStamp - drag.time, 1);
+      drag.speed = Math.min(Math.max(step / Math.max(event.timeStamp - drag.time, 1), -TOP_SPEED), TOP_SPEED);
       drag.x = event.clientX;
       drag.time = event.timeStamp;
       // The pointer is captured only once it is a drag, so a click still lands.
@@ -104,11 +117,11 @@
     }
 
     function onPointerEnd(event) {
-      if (!hold.dragging) return;
+      if (!hold.dragging || event.pointerId !== drag.id) return;
       hold.dragging = false;
       apply();
       const rested = event.timeStamp - drag.time > 80;
-      if (hold.paused || rested || drag.speed === 0) return;
+      if (hold.paused || rested || drag.speed === 0 || event.type !== "pointerup") return;
 
       // The throw: it starts at the speed of the hand and settles to the usual pace.
       const start = performance.now();
@@ -137,8 +150,11 @@
     fill();
     shelf.addEventListener("pointerdown", onPointerDown, { signal });
     shelf.addEventListener("pointermove", onPointerMove, { signal });
-    shelf.addEventListener("pointerup", onPointerEnd, { signal });
-    shelf.addEventListener("pointercancel", onPointerEnd, { signal });
+    // The hand may leave the shelf before it lets go.
+    window.addEventListener("pointerup", onPointerEnd, { signal });
+    window.addEventListener("pointercancel", onPointerEnd, { signal });
+    // The browser would drag the link or the picture away instead.
+    shelf.addEventListener("dragstart", (event) => event.preventDefault(), { signal });
     shelf.addEventListener("wheel", onWheel, { passive: false, signal });
     shelf.addEventListener("click", onClick, { capture: true, signal });
 
