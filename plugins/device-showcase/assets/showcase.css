@@ -1,0 +1,798 @@
+/*
+ * device-showcase: one line that never ends, and real devices standing on it.
+ *
+ * - Shelf: at the top, two lanes of devices go by at different speeds.
+ * - Field: one product on its own colour. The devices rise from the line, and
+ *   the next field slides over the last one.
+ *
+ * The first rule is the theme: take it from the brand of the site. The rest is
+ * geometry and motion. Order: layout, devices, shelf, field, wide, motion.
+ */
+.ds {
+  --ds-canvas: #ffffff;
+  --ds-text: #17161a;
+  --ds-muted: #5b5963;
+  /* The two inks of a field: data-ink="dark" takes the first, "light" the second. */
+  --ds-ink: #17161a;
+  --ds-paper: #f7f5f1;
+  --ds-display: inherit;
+  --ds-display-weight: 800;
+  --ds-line: 0.5rem;
+  --ds-radius: 0.25rem;
+  --ds-gutter: clamp(1rem, 4vw, 2.5rem);
+  --ds-container: 80rem;
+  /* Height of everything above the showcase, and of a header that stays on screen. */
+  --ds-header: 0px;
+  --ds-sticky: 0px;
+
+  --edge: max(var(--ds-gutter), calc((100% - var(--ds-container)) / 2 + var(--ds-gutter)));
+  --panel: calc(100svh - var(--ds-sticky));
+  background-color: var(--ds-canvas);
+  color: var(--ds-text);
+}
+
+.ds *,
+.ds *::before,
+.ds *::after {
+  box-sizing: border-box;
+}
+
+.ds :where(h1, h2, h3, p, ul) {
+  margin: 0;
+  padding: 0;
+}
+
+.ds :focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 3px;
+}
+
+.ds-hero {
+  display: flex;
+  flex-direction: column;
+}
+
+.ds-intro {
+  padding-block-start: clamp(1.75rem, 5.5svh, 4rem);
+  padding-inline: var(--edge) var(--ds-gutter);
+}
+
+.ds-intro h1,
+.ds-heading {
+  font-family: var(--ds-display);
+  font-size: clamp(2rem, 10.4vw, 2.75rem);
+  font-weight: var(--ds-display-weight);
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  text-wrap: pretty;
+}
+
+.ds-intro p {
+  max-inline-size: 40rem;
+  margin-block-start: 1rem;
+  font-size: clamp(1.125rem, 1rem + 0.25vw, 1.375rem);
+  line-height: 1.5;
+  text-wrap: balance;
+}
+
+.ds-heading {
+  padding-block: 6rem 3rem;
+  padding-inline: var(--edge);
+}
+
+/* ---------------------------------------------------------------- Devices */
+/* Anything that stands on the line. --size is its height, next to a phone. */
+.ds-phone,
+.ds-object {
+  display: block;
+  flex: none;
+  inline-size: auto;
+  max-inline-size: none;
+  block-size: var(--size, 100%);
+}
+
+/*
+ * Every phone picture shares one frame: 1061 x 2076 px, with the ground 0.7%
+ * above its lower edge. The shift puts the phone on the line.
+ */
+.ds-phone {
+  aspect-ratio: 1061 / 2076;
+  translate: 0 0.72%;
+}
+
+/*
+ * The measures of the MacBook come from its render: compose.py prints them.
+ * The lid is further away than the front edge of the base, so it is narrower.
+ */
+.ds-mac {
+  container-type: inline-size;
+  position: relative;
+  inline-size: 100%;
+  aspect-ratio: 2097 / 1264;
+}
+
+.ds-mac-body {
+  position: absolute;
+  inset: 0;
+  /* The distance of the camera in the render, so the lid turns in the same space. */
+  perspective: 369cqi;
+  perspective-origin: 50% 100%;
+}
+
+.ds-mac-lid {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 7.44%;
+  inline-size: 85.12%;
+  aspect-ratio: 1785 / 1203;
+  transform-origin: 50% 100%;
+}
+
+/* --screen is the colour at the top of the site, for the strip around the camera. */
+.ds-mac-screen {
+  position: absolute;
+  inset-block-start: 1.65%;
+  inset-inline-start: 1.11%;
+  inline-size: 97.79%;
+  block-size: 94.81%;
+  overflow: hidden;
+  border-radius: 2.1% / 3.2%;
+  background-color: var(--screen, #000);
+}
+
+/* The display before it wakes up. */
+.ds-mac-screen::after {
+  position: absolute;
+  inset: 0;
+  background-color: #000;
+  opacity: 0;
+  content: "";
+}
+
+.ds-mac-view {
+  container-type: size;
+  position: absolute;
+  inset: 4.4% 0 0;
+  overflow: hidden;
+}
+
+.ds-mac-page {
+  display: block;
+  inline-size: 100%;
+  max-inline-size: none;
+  block-size: auto;
+}
+
+.ds-mac-frame,
+.ds-mac-base {
+  position: absolute;
+  inset-inline: 0;
+  inline-size: 100%;
+  max-inline-size: none;
+  block-size: auto;
+}
+
+.ds-mac-frame {
+  inset-block-start: 0;
+}
+
+.ds-mac-base {
+  inset-block-end: 0;
+}
+
+/* ------------------------------------------------------------------ Shelf */
+.ds-shelf {
+  --mac: calc(66cqh * 2097 / 1264);
+  --mac-gap: 26cqh;
+  --phone: 90cqh;
+  --phone-gap: 74cqh;
+  container-type: size;
+  position: relative;
+  flex: none;
+  block-size: clamp(15rem, 42svh, 26rem);
+  margin-block-start: clamp(1.25rem, 4svh, 3rem);
+  overflow: clip;
+  user-select: none;
+}
+
+.ds-depth {
+  position: absolute;
+  inset-block-end: 0;
+  inset-inline-start: 0;
+  margin-inline-start: var(--first);
+}
+
+.ds-depth[data-depth="far"] {
+  --first: calc(var(--mac-gap) * -0.6);
+}
+
+.ds-depth[data-depth="near"] {
+  --first: 56vw;
+}
+
+/*
+ * showcase.js puts one copy of the group before it and the others after it, and
+ * measures --lap, the width of one group. The first copy hangs out to the left,
+ * so the row is full on both sides and what was already there does not move.
+ */
+.ds-shelf[data-endless] .ds-group:first-child {
+  margin-inline-start: calc(-1 * var(--lap));
+}
+
+.ds-lane {
+  inline-size: max-content;
+}
+
+.ds-lane,
+.ds-group {
+  display: flex;
+  align-items: flex-end;
+}
+
+/* The gap belongs to the device, so a lap is exactly one group. */
+.ds-group,
+.ds-item {
+  flex: none;
+}
+
+.ds-item {
+  display: flex;
+  align-items: flex-end;
+}
+
+.ds-depth[data-depth="far"] .ds-item {
+  inline-size: var(--mac);
+  margin-inline-end: var(--mac-gap);
+}
+
+.ds-depth[data-depth="near"] .ds-item {
+  block-size: var(--phone);
+  margin-inline-end: var(--phone-gap);
+}
+
+.ds-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.75rem 3rem;
+  border-block-start: var(--ds-line) solid currentColor;
+  padding-block: 1rem 0.75rem;
+  padding-inline: var(--edge);
+}
+
+.ds-index {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 4rem;
+}
+
+.ds-index p {
+  color: var(--ds-muted);
+}
+
+.ds-index ul {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 1.5rem;
+  list-style: none;
+}
+
+.ds-index a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 2.75rem;
+  color: inherit;
+  text-underline-offset: 0.2em;
+}
+
+.ds-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-block-size: 2.75rem;
+  border: 0;
+  padding-inline: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.ds-toggle[hidden] {
+  display: none;
+}
+
+/* Two bars while the shelf runs, a triangle while it is paused. */
+.ds-toggle::before {
+  inline-size: 0.75rem;
+  block-size: 0.875rem;
+  border-inline: 0.25rem solid currentColor;
+  content: "";
+}
+
+.ds-toggle[data-paused]::before {
+  border: 0;
+  background-color: currentColor;
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+
+/* ------------------------------------------------------------------ Field */
+.ds-field {
+  /* How many windows a field stays before the next one covers it, and where in
+     its own scroll that ends. The last field has nothing to wait for. */
+  --hold: 0;
+  --hold-end: calc(100% * var(--hold) / (1 + var(--hold)));
+  --on: var(--ds-ink);
+  position: relative;
+  scroll-margin-block-start: var(--ds-sticky);
+  background-color: var(--field);
+  color: var(--on);
+}
+
+.ds-field[data-ink="light"] {
+  --on: var(--ds-paper);
+}
+
+.ds-panel {
+  display: flex;
+  flex-direction: column;
+  background-color: var(--field);
+}
+
+/* The devices come up from behind the line, so the scene ends exactly on it. */
+.ds-scene {
+  container-type: size;
+  position: relative;
+  block-size: min(128vw, 44rem);
+  overflow: clip;
+}
+
+.ds-field[data-kind="mac"] .ds-scene {
+  block-size: min(74vw, 40rem);
+}
+
+/*
+ * The name again, as wide as the field and one tone away from it. Decoration, in
+ * the wide layout only. showcase.js measures --name-width, in ems.
+ */
+.ds-word {
+  display: none;
+  position: absolute;
+  inset-block-end: -0.0875em;
+  inset-inline-start: 50%;
+  color: var(--word, color-mix(in oklab, var(--field), var(--on) 9%));
+  font-family: var(--ds-display);
+  font-size: min(98cqi / var(--name-width, 6), 96cqh);
+  font-weight: var(--ds-display-weight);
+  line-height: 1;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+  hyphens: none;
+  translate: -50%;
+}
+
+.ds-trio {
+  --tall: min(92cqh, 122cqi);
+  --out: calc(var(--tall) * 0.41);
+  --in: calc(var(--tall) * 0.2);
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  block-size: var(--tall);
+}
+
+/* A point on the line, with its device centred on it whatever its width. */
+.ds-stand {
+  position: absolute;
+  inset-block-end: 0;
+  inset-inline-start: 50%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  inline-size: 0;
+  block-size: 89%;
+}
+
+.ds-stand[data-place="front"] {
+  block-size: 100%;
+}
+
+.ds-stand[data-place="left"] {
+  transform: translateX(calc(-1 * var(--out)));
+}
+
+.ds-stand[data-place="right"] {
+  transform: translateX(var(--out));
+}
+
+.ds-scene > .ds-mac {
+  --wide: min(calc(92cqh * 2097 / 1264), 94cqi);
+  position: absolute;
+  inset-block-end: 0;
+  inset-inline-start: 50%;
+  inline-size: var(--wide);
+  margin-inline-start: calc(var(--wide) / -2);
+}
+
+.ds-label {
+  position: relative;
+  border-block-start: var(--ds-line) solid currentColor;
+  padding-block: 1.5rem 3rem;
+  padding-inline: var(--edge);
+  background-color: var(--field);
+}
+
+.ds-label-grid {
+  container-type: inline-size;
+  display: grid;
+  gap: 1rem;
+}
+
+/* A long name shrinks until it fits on its line. */
+.ds-name {
+  font-family: var(--ds-display);
+  font-size: min(clamp(2.25rem, 1.5rem + 2.6vw, 4.5rem), 96cqi / var(--name-width, 1));
+  font-weight: var(--ds-display-weight);
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  hyphens: none;
+}
+
+.ds-text {
+  display: grid;
+  gap: 0.25rem;
+  max-inline-size: 34rem;
+  font-size: clamp(1.125rem, 1rem + 0.25vw, 1.375rem);
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+.ds-action {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  min-block-size: 3rem;
+  border: 2px solid currentColor;
+  border-radius: var(--ds-radius);
+  padding-inline: 1.25rem;
+  color: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.ds-action:hover {
+  border-color: var(--on);
+  background-color: var(--on);
+  color: var(--field);
+}
+
+/* ------------------------------------------------------------ Wide layout */
+@media (min-width: 64rem) {
+  .ds-intro h1,
+  .ds-heading {
+    font-size: clamp(3.5rem, 1.4rem + 3.4vw, 5rem);
+    text-wrap: balance;
+  }
+
+  .ds-shelf {
+    --mac: calc(86cqh * 2097 / 1264);
+    --mac-gap: 34cqh;
+    --phone: 97cqh;
+    --phone-gap: 118cqh;
+  }
+
+  .ds-depth[data-depth="near"] {
+    --first: 28vw;
+  }
+
+  .ds-word {
+    display: block;
+  }
+
+  .ds-label {
+    padding-block: 1.5rem 2rem;
+  }
+
+  .ds-label-grid {
+    grid-template-columns: minmax(max-content, 4fr) minmax(0, 5fr) auto;
+    align-items: center;
+    column-gap: 3rem;
+  }
+
+  .ds-trio {
+    --out: calc(var(--tall) * 0.47);
+    --in: calc(var(--tall) * 0.24);
+  }
+}
+
+/*
+ * The shelf and each field fill one window, when it is tall enough. The height
+ * is definite on purpose: the devices are measured in shares of it.
+ */
+@media (min-width: 64rem) and (min-height: 36rem) {
+  .ds-hero {
+    block-size: calc(100svh - var(--ds-header));
+  }
+
+  .ds-shelf {
+    flex: 1 1 0;
+    block-size: auto;
+    min-block-size: 0;
+  }
+
+  .ds-panel {
+    min-block-size: var(--panel);
+  }
+
+  .ds-scene,
+  .ds-field[data-kind="mac"] .ds-scene {
+    flex: 1 1 0;
+    block-size: auto;
+    min-block-size: 20rem;
+  }
+}
+
+/* ----------------------------------------------------------------- Motion */
+@media (prefers-reduced-motion: reduce) {
+  .ds-toggle {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ds-shelf[data-endless] {
+    cursor: grab;
+    touch-action: pan-y;
+  }
+
+  .ds-shelf[data-endless]:active {
+    cursor: grabbing;
+  }
+
+  .ds-shelf[data-endless] .ds-lane {
+    animation: ds-drift calc(var(--items) * var(--pace)) linear infinite;
+  }
+
+  /* Seconds each device takes to give its place to the next one. */
+  .ds-depth[data-depth="far"] {
+    --pace: 29s;
+  }
+
+  .ds-depth[data-depth="near"] {
+    --pace: 15s;
+  }
+}
+
+@keyframes ds-drift {
+  to {
+    transform: translateX(calc(-1 * var(--lap)));
+  }
+}
+
+/*
+ * Scroll-linked motion runs on the browser's own timeline, with no script.
+ * Where it is missing, every device is simply in its final place.
+ */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .ds-depth {
+      animation: ds-depth linear both;
+      animation-timeline: scroll(root block);
+      animation-range: 0 100svh;
+    }
+
+    .ds-depth[data-depth="far"] {
+      --shift: -5vw;
+    }
+
+    .ds-depth[data-depth="near"] {
+      --shift: -20vw;
+    }
+
+    .ds-field {
+      view-timeline: --ds-field block;
+      view-timeline-inset: var(--ds-sticky) 0px;
+    }
+
+    .ds-word,
+    .ds-stand,
+    .ds-field .ds-mac-lid,
+    .ds-field .ds-mac-screen::after,
+    .ds-field .ds-mac-page {
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: --ds-field;
+    }
+
+    .ds-word {
+      --travel: 9cqi;
+      animation-name: ds-word;
+      animation-range: cover 0% cover 100%;
+    }
+
+    .ds-field[data-drift="right"] .ds-word {
+      --travel: -9cqi;
+    }
+
+    .ds-stand[data-place="front"] {
+      --rise: 46%;
+      animation-name: ds-rise;
+      animation-timing-function: cubic-bezier(0.2, 0.6, 0.3, 1);
+      animation-range: entry 10% entry 85%;
+    }
+
+    .ds-stand:not([data-place="front"]) {
+      animation-name: ds-rise, ds-spread;
+      animation-timing-function: cubic-bezier(0.2, 0.6, 0.3, 1), cubic-bezier(0.3, 0, 0.3, 1);
+      animation-range: entry 15% entry 95%, entry 45% exit 15%;
+    }
+
+    .ds-stand[data-place="left"] {
+      --rise: 70%;
+      --from: calc(-1 * var(--in));
+    }
+
+    .ds-stand[data-place="right"] {
+      --rise: 92%;
+      --from: var(--in);
+    }
+
+    .ds-field .ds-mac-lid {
+      animation-name: ds-open;
+      animation-timing-function: cubic-bezier(0.3, 0.1, 0.3, 1);
+      animation-range: entry 25% entry 100%;
+    }
+
+    .ds-field .ds-mac-screen::after {
+      animation-name: ds-wake;
+      animation-range: entry 55% entry 100%;
+    }
+
+    .ds-field .ds-mac-page {
+      animation-name: ds-scroll;
+      animation-range: entry 100% exit 55%;
+    }
+  }
+
+  /*
+   * The curtain. A field stays while the next one slides over it, line first:
+   * each field is one window longer than it needs, and the next one starts
+   * inside that extra window.
+   */
+  @media (min-width: 64rem) and (min-height: 36rem) and (prefers-reduced-motion: no-preference) {
+    .ds-field {
+      block-size: calc(var(--panel) * (2 + var(--hold)));
+    }
+
+    .ds-field[data-kind="phones"] {
+      --hold: 0.4;
+    }
+
+    .ds-field[data-kind="mac"] {
+      --hold: 1.1;
+    }
+
+    .ds-field + .ds-field {
+      margin-block-start: calc(-1 * var(--panel));
+    }
+
+    .ds-field:last-child {
+      --hold-end: 100%;
+      block-size: calc(var(--panel) * (1 + var(--hold)));
+    }
+
+    .ds-panel {
+      position: sticky;
+      inset-block-start: var(--ds-sticky);
+      block-size: var(--panel);
+    }
+
+    /* The line leads the field. It stands just above it, so it leaves the window first. */
+    .ds-field + .ds-field .ds-panel::before {
+      position: absolute;
+      inset-inline: 0;
+      inset-block-end: 100%;
+      block-size: var(--ds-line);
+      background-color: currentColor;
+      content: "";
+    }
+
+    .ds-stand[data-place="front"] {
+      --rise: 62%;
+      animation-range: entry 25% entry 100%;
+    }
+
+    .ds-stand:not([data-place="front"]) {
+      animation-range: entry 30% contain 8%, entry 70% contain var(--hold-end);
+    }
+
+    .ds-field .ds-mac-lid {
+      animation-range: entry 38% entry 100%;
+    }
+
+    .ds-field .ds-mac-screen::after {
+      animation-range: entry 62% entry 96%;
+    }
+
+    .ds-field .ds-mac-page {
+      animation-timing-function: cubic-bezier(0.35, 0, 0.35, 1);
+      animation-range: contain 10% contain calc(var(--hold-end) - 4%);
+    }
+
+    /* The covered field moves up more slowly than the one that covers it. */
+    .ds-field:not(:last-child) :is(.ds-scene, .ds-label) {
+      animation: ds-recede linear both;
+      animation-timeline: --ds-field;
+      animation-range: contain var(--hold-end) contain 100%;
+    }
+  }
+}
+
+@keyframes ds-depth {
+  to {
+    transform: translateX(var(--shift));
+  }
+}
+
+@keyframes ds-word {
+  from {
+    transform: translateX(var(--travel));
+  }
+
+  to {
+    transform: translateX(calc(-1 * var(--travel)));
+  }
+}
+
+@keyframes ds-rise {
+  from {
+    translate: 0 var(--rise);
+  }
+}
+
+@keyframes ds-spread {
+  from {
+    transform: translateX(var(--from));
+  }
+}
+
+@keyframes ds-recede {
+  to {
+    translate: 0 -9svh;
+  }
+}
+
+@keyframes ds-open {
+  from {
+    transform: rotateX(-87deg);
+  }
+}
+
+@keyframes ds-wake {
+  from {
+    opacity: 1;
+  }
+}
+
+@keyframes ds-scroll {
+  to {
+    transform: translateY(calc(-100% + 100cqh));
+  }
+}
+
+/*
+ * The system replaces each field with its own colour. The screens stay as they
+ * are, and the name behind the devices goes: it would turn into full contrast.
+ */
+@media (forced-colors: active) {
+  .ds-mac-screen {
+    forced-color-adjust: none;
+  }
+
+  .ds-word {
+    display: none;
+  }
+}
