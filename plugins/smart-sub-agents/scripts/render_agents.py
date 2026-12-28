@@ -69,8 +69,11 @@ def resolve_route(catalog: dict, harness: str, profile: str, provider: str | Non
     elif raw_model and "/" in raw_model and not provider:
         provider, model = raw_model.split("/", 1)
 
+    default = catalog["profiles"][profile]["routes"][harness]
     if not provider:
-        return default_route(catalog, harness, profile)
+        provider = default["provider"]
+    if not model and provider == default["provider"]:
+        model = default["model"]
     if provider not in {p["id"] for p in catalog["providers"]}:
         raise ValueError(f"unknown provider: {provider}")
     model = model or choose_for_profile(catalog, provider, profile)
@@ -142,7 +145,7 @@ Do not invent provider availability or expose credentials.
 
 def render_codex(route: dict) -> str:
     native = route["provider"] == "openai"
-    model = route["model"] if native else "gpt-5.6-terra"
+    model = route["model"] if native else "gpt-6.1-terra"
     note = "Native OpenAI route." if native else f"Provider {route['provider']} is not native to Codex; use the OpenCode handoff."
     return f'''name = "{agent_name(route)}"
 description = "Dynamic subagent route for {route['provider']}/{route['model']} at {route['effort']} effort."

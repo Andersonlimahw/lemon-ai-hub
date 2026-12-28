@@ -296,7 +296,7 @@ description: >
   Bridge worker {family['id']} @ {effort} ({family['tier']}, subscription).
   Runs {model_ref} inline via {runner}. Use for: {tasks}.
   Managed by smart-sub-agents worker matrix.
-model: claude-haiku-4-5
+model: claude-haiku-5-5
 effort: low
 color: "{TIER_COLOR.get(family['tier'], '#6B7280')}"
 tools: Bash, Read, Grep, Glob
@@ -315,7 +315,7 @@ same name).
    acceptance check. The worker sees none of this conversation.
 2. Execute from the project root:
    ```bash
-   {runner} --agent {name} --dir "$PWD" -- "<self-contained prompt>"
+   {runner} --agent {name} --model {model_ref} --effort {effort} --dir "$PWD" -- "<self-contained prompt>"
    ```
    If `{runner}` is not on PATH:
    `opencode run --agent {name} --dir "$PWD" -- "<self-contained prompt>"`

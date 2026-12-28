@@ -17,7 +17,7 @@ effort: max
 The source of truth is [`references/provider-matrix.json`](references/provider-matrix.json). It separates two concepts that are often incorrectly mixed:
 
 - **Harness**: the tool that owns the subagent (`claude-code`, `codex`, `opencode`, `antigravity`, `gemini-cli`, or `lemon-code`).
-- **Provider/model**: the model service and model ID used by that harness (`anthropic/claude-opus-5`, `openai/gpt-5.6`, and so on).
+- **Provider/model**: the model service and model ID used by that harness (`anthropic/claude-opus-5-5`, `openai/gpt-6.2-sol`, and so on).
 
 It also separates the optional **decision scorer** from the executor. A scorer may choose a route, but it never appears as a worker model because it does not generate the task result. Read [`references/decision-routing.md`](references/decision-routing.md) before enabling probability-based routing.
 
@@ -62,10 +62,10 @@ The following common inputs are normalized only when the catalog has an explicit
 | Input | Canonical route |
 | --- | --- |
 | `openai / gpt-5.6 lunce` | `openai / gpt-5.6-luna` |
-| `opencode / kimi k3` | `moonshotai / kimi-k2` (Kimi K3 is not in the verified matrix) |
-| `anthropic / Opus %` | `anthropic / claude-opus-5` |
+| `opencode / kimi k3` | `moonshotai / kimi-k3` |
+| `anthropic / Opus %` | `anthropic / claude-opus-5-5` |
 | `deepseek api / deepseek v4 flash` | `deepseek / deepseek-v4-flash` |
-| `google / Gemini 3.5 Pro` | `google / gemini-2.5-pro` or `google / gemini-3.1-pro-preview` |
+| `google / Gemini 3.5 Pro` | `google / gemini-2.5-pro` (legacy alias) |
 
 These are corrections, not fuzzy guesses. If an alias is not listed, ask for the exact provider/model ID or run the catalog validator before routing.
 
@@ -136,7 +136,7 @@ Naming contract:
 | Harness | Pattern | Example |
 | --- | --- | --- |
 | Claude (canonical) | `{haiku\|sonnet\|opus}_worker_{effort}` | `sonnet_worker_high` |
-| Codex | `{luna\|terra\|sol}_worker_{effort}` | `luna_worker_max` |
+| Codex | `{luna\|terra\|sol\|astra}_worker_{effort}` | `luna_worker_max` |
 | OpenCode Zen | `zen_{family}_worker_{effort}` | `zen_sol_worker_max` |
 | OpenCode Go | `go_{family}_worker_{effort}` | `go_luna_worker_high` |
 | MiniMax Token Plan | `mm_{fast\|m3\|flash}_worker_{effort}` (OpenCode `mode: all` + lean tools; Claude/Agy bridges relay via `mm-run`) | `mm_flash_worker_high` |

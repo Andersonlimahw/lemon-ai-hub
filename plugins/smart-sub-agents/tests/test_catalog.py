@@ -39,6 +39,31 @@ class SmartSubAgentsCatalogTests(unittest.TestCase):
         finally:
             catalog_path.unlink(missing_ok=True)
 
+    def test_current_routes_and_explicit_overrides(self) -> None:
+        sys.path.insert(0, str(SCRIPTS_DIR))
+        renderer = _load_module("render_agents", RENDERER)
+        catalog = renderer.load_catalog(renderer.DEFAULT_CATALOG)
+        for profile, spec in catalog["profiles"].items():
+            for harness, route in spec["routes"].items():
+                with self.subTest(profile=profile, harness=harness):
+                    rendered = renderer.default_route(catalog, harness, profile)
+                    self.assertEqual(rendered["model"], route["model"])
+                    self.assertEqual(rendered["effort"], spec["effort"])
+                    self.assertEqual(renderer.resolve_route(
+                        catalog, harness, profile, route["provider"], None, None
+                    ), rendered)
+
+        for alias, model in (("luna", "gpt-6-luna"), ("terra", "gpt-6.1-terra"),
+                             ("sol", "gpt-6.2-sol"), ("astra", "gpt-6.3-astra")):
+            route = renderer.resolve_route(catalog, "codex", "balanced", None, alias, "high")
+            self.assertEqual(route["model"], model)
+        exact = renderer.resolve_route(catalog, "codex", "balanced", None, "gpt-6.3-astra", "ultra")
+        self.assertEqual((exact["model"], exact["effort"]), ("gpt-6.3-astra", "ultra"))
+        with self.assertRaisesRegex(ValueError, "not supported"):
+            renderer.resolve_route(catalog, "codex", "balanced", None, "luna", "ultra")
+        with self.assertRaisesRegex(ValueError, "unknown model"):
+            renderer.resolve_route(catalog, "codex", "balanced", None, "gpt-unknown", None)
+
     def test_catalog_is_valid(self) -> None:
         result = self.run_cli(VALIDATOR)
         self.assertEqual(result.returncode, 0, result.stderr)
@@ -164,8 +189,8 @@ class SmartSubAgentsCatalogTests(unittest.TestCase):
     def test_user_examples_normalize_harness_and_provider_aliases(self) -> None:
         examples = (
             (("--harness", "codex", "--provider", "openai", "--model", "l 5.6 lunce", "--effort", "max"), "gpt-5.6-luna"),
-            (("--harness", "opencode", "--provider", "opencode", "--model", "kimi k3", "--effort", "low"), "moonshotai/kimi-k2"),
-            (("--harness", "claude-code", "--provider", "anthropic", "--model", "Opus %", "--effort", "medium"), "claude-opus-5"),
+            (("--harness", "opencode", "--provider", "opencode", "--model", "kimi k3", "--effort", "low"), "moonshotai/kimi-k3"),
+            (("--harness", "claude-code", "--provider", "anthropic", "--model", "Opus %", "--effort", "medium"), "claude-opus-5-5"),
             (("--harness", "opencode", "--provider", "deepseek api", "--model", "deepseek v4 flash", "--effort", "max"), "deepseek/deepseek-v4-flash"),
             (("--harness", "opencode", "--provider", "google", "--model", "Gemini 3.5 Pro", "--effort", "high"), "google/gemini-2.5-pro"),
         )
@@ -213,7 +238,7 @@ class SmartSubAgentsCatalogTests(unittest.TestCase):
     def test_minimax_route_uses_case_sensitive_runtime_id(self) -> None:
         result = self.run_cli(RENDERER, "--harness", "opencode", "--model", "minimax flash", "--effort", "xhigh")
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertIn("model: minimax/MiniMax-M3.1-Flash-Preview", result.stdout)
+        self.assertIn("model: minimax/MiniMax-M3.1-Flash", result.stdout)
 
     def test_runtime_id_must_be_case_variant_of_id(self) -> None:
         catalog = json.loads((PLUGIN_ROOT / "references" / "provider-matrix.json").read_text(encoding="utf-8"))
@@ -247,7 +272,7 @@ class InstallHelperTests(unittest.TestCase):
         text = self.installer.render_opencode("mm_flash_worker_max", family, "max", lane="minimax", mode="all", lean_tools=True)
         frontmatter = text.split("---", 2)[1]
         self.assertIn("mode: all", frontmatter)
-        self.assertIn("model: minimax/MiniMax-M3.1-Flash-Preview", frontmatter)
+        self.assertIn("model: minimax/MiniMax-M3.1-Flash", frontmatter)
         self.assertIn("reasoningEffort: max", frontmatter)
         self.assertIn('"*": false', frontmatter)
         self.assertIn("bash: true", frontmatter)
@@ -270,8 +295,8 @@ class InstallHelperTests(unittest.TestCase):
         self.assertEqual(fallback, "opus_worker_xhigh")
         self.assertEqual(self.installer.bridge_fallback(catalog, "budget", "high"), "haiku_worker_high")
         text = self.installer.render_claude_bridge("mm_flash_worker_xhigh", family, "xhigh", "mm-run", fallback)
-        self.assertIn("model: claude-haiku-4-5", text)
-        self.assertIn("mm-run --agent mm_flash_worker_xhigh", text)
+        self.assertIn("model: claude-haiku-5-5", text)
+        self.assertIn("mm-run --agent mm_flash_worker_xhigh --model minimax/MiniMax-M3.1-Flash", text)
         self.assertIn("ROUTE-FALLBACK: opus_worker_xhigh", text)
         self.assertIn(self.installer.MANAGED_MARKER, text)
         names = self.installer.bridge_names(catalog)
